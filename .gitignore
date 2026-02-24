@@ -1,0 +1,16 @@
+*.db
+*pycache*
+*.xlsx
+PROJETO.md
+CLAUDE.md
+DATA.md
+.env
+.venv
+*pytest_cache*
+*__pycache__*
+.cursor/
+.claude/
+.vscode/
+.cache/
+*.json
+.DS_Store
