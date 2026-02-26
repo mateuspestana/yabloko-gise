@@ -11,6 +11,7 @@ st.title("Compras e apps")
 st.write("Histórico de compras (AMS Transactions) e downloads/atualizações (AMS Updates, iTunes Match) por DSID.")
 render_glossary(["DSID", "AMS Transactions", "AMS Updates", "iTunes Match", "ADAM ID", "content_group", "global_unique_id", "ip_addr_txt"])
 
+_default = st.session_state.get("global_search_term") or ""
 dsid = autocomplete_input(
     "DSID",
     placeholder="Ex.: 123456789",
@@ -20,6 +21,7 @@ dsid = autocomplete_input(
         ("ams_updates_account", "person_id"),
         ("itunes_match_account", "person_id"),
     ],
+    default_value=_default if _default else None,
 )
 if not dsid or not dsid.strip():
     st.caption("Informe um DSID.")

@@ -21,6 +21,7 @@ st.title("Perfil do investigado")
 st.write("Perfil unificado por DSID ou e-mail (GCRM + Registrations + AMS Subscriber).")
 render_glossary(["DSID", "GCRM", "Registrations", "AMS Subscriber", "Person ID"])
 
+_default = st.session_state.get("global_search_term") or ""
 ident = autocomplete_input(
     "DSID ou e-mail",
     placeholder="Ex.: 123456789 ou email@exemplo.com",
@@ -33,6 +34,7 @@ ident = autocomplete_input(
         ("ams_subscriber_account", "person_id"),
         ("ams_subscriber_account", "email_addr_txt"),
     ],
+    default_value=_default if _default else None,
 )
 if not ident or not ident.strip():
     st.caption("Informe um DSID ou e-mail.")

@@ -9,6 +9,7 @@ from app.lib.ui import render_footer
 st.title("Busca")
 st.write("Busca livre por DSID, e-mail, serial, IMEI, GUID ou IP.")
 
+_default = st.session_state.get("global_search_term") or ""
 q = autocomplete_input(
     "Termo de busca",
     placeholder="DSID, e-mail, serial, IMEI, GUID ou IP",
@@ -28,6 +29,7 @@ q = autocomplete_input(
         ("idms_signons_account", "login_machine_ip_addr_txt"),
         ("ams_subscriber_device", "guid_name"),
     ],
+    default_value=_default if _default else None,
 )
 if not q or len(q.strip()) < 2:
     st.caption("Digite ao menos 2 caracteres para buscar.")

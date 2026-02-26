@@ -9,6 +9,7 @@ from app.lib.ui import render_footer
 st.title("Investigação por dispositivo")
 st.write("Titular e histórico por número de série, IMEI ou GUID (modelo Cadastro).")
 
+_default = st.session_state.get("global_search_term") or ""
 ident = autocomplete_input(
     "Serial number, IMEI ou GUID",
     placeholder="Ex.: serial, IMEI ou GUID",
@@ -21,6 +22,7 @@ ident = autocomplete_input(
         ("device_key", "imei"),
         ("device_key", "guid"),
     ],
+    default_value=_default if _default else None,
 )
 if not ident or not ident.strip():
     st.caption("Informe serial, IMEI ou GUID.")

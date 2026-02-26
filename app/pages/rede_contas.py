@@ -24,6 +24,7 @@ st.write(
     "relacionadas, contas que funcionam como \"ponte\" entre grupos, e padrões de uso coletivo."
 )
 
+_default = st.session_state.get("global_search_term") or ""
 dsid = autocomplete_input(
     "DSID central",
     placeholder="Ex.: 123456789",
@@ -34,6 +35,7 @@ dsid = autocomplete_input(
         ("idms_signons_account", "person_id"),
         ("gcrm_account", "dsid"),
     ],
+    default_value=_default if _default else None,
 )
 if not dsid or not dsid.strip():
     st.caption("Informe um DSID numérico para explorar a rede.")

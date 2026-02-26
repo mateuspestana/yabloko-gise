@@ -11,6 +11,7 @@ st.title("Mapa de dispositivos")
 st.write("Dispositivos vinculados a um DSID (GCRM, Registrations, uso em transações e logins).")
 render_glossary(["DSID", "GCRM", "Registrations", "GUID", "global_unique_id", "login_machine_guid_nr"])
 
+_default = st.session_state.get("global_search_term") or ""
 dsid = autocomplete_input(
     "DSID",
     placeholder="Ex.: 123456789",
@@ -21,6 +22,7 @@ dsid = autocomplete_input(
         ("idms_signons_account", "person_id"),
         ("ams_transactions_account", "person_id"),
     ],
+    default_value=_default if _default else None,
 )
 if not dsid or not dsid.strip():
     st.caption("Informe um DSID.")
@@ -59,6 +61,32 @@ try:
         render_device_cards(regs, cols=3, max_items=30)
         with st.expander("Ver tabela completa (Registrations)"):
             st.dataframe(regs, width="stretch", hide_index=True)
+
+        # Por dispositivo: outros DSIDs associados ao mesmo serial (Registrations)
+        serials = list({r["serial_number"] for r in regs if r.get("serial_number")})
+        outros_por_serial = []
+        for serial in serials:
+            cur.execute(
+                """SELECT ds_id, first_name, last_name, email_address, date_reg_received
+                   FROM registrations_account WHERE serial_number = ? ORDER BY date_reg_received""",
+                (serial,),
+            )
+            all_regs = cur.fetchall()
+            dsids_nesse_serial = [str(r[0]) for r in all_regs if r[0]]
+            if len(set(dsids_nesse_serial)) < 2:
+                continue
+            for r in all_regs:
+                ds_id, first, last, email, date_reg = r
+                outros_por_serial.append({
+                    "Serial": serial,
+                    "DSID": ds_id,
+                    "Nome": f"{first or ''} {last or ''}".strip() or "(—)",
+                    "E-mail": email or "(—)",
+                    "Data registro": date_reg,
+                })
+        if outros_por_serial:
+            st.caption("Dispositivos (Registrations) com mais de um DSID associado ao mesmo número de série.")
+            st.dataframe(outros_por_serial, width="stretch", hide_index=True)
 
     st.subheader("GUIDs em transações (AMS)")
     cur.execute(

@@ -24,6 +24,7 @@ st.title("Mapa de IPs")
 st.write("IPs associados a uma conta (DSID) ou a um dispositivo (serial), com geolocalização aproximada (GeoLite2).")
 render_glossary(["DSID", "ip_addr_txt", "login_machine_ip_addr_txt", "client_ip_nr", "ip_address_txt", "billing_profile_create_ip"])
 
+_default = st.session_state.get("global_search_term") or ""
 ident = autocomplete_input(
     "DSID ou número de série",
     placeholder="DSID ou serial number",
@@ -35,6 +36,7 @@ ident = autocomplete_input(
         ("gcrm_device", "serial_number"),
         ("registrations_account", "serial_number"),
     ],
+    default_value=_default if _default else None,
 )
 if not ident or not ident.strip():
     st.caption("Informe um DSID ou serial.")

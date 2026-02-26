@@ -9,6 +9,7 @@ from app.lib.ui import render_footer
 st.title("Análise financeira")
 st.write("Meios de pagamento, totais e gift cards (dados do modelo Nuvem).")
 
+_default = st.session_state.get("global_search_term") or ""
 dsid = autocomplete_input(
     "DSID",
     placeholder="Ex.: 123456789",
@@ -17,6 +18,7 @@ dsid = autocomplete_input(
         ("ams_transactions_account", "person_id"),
         ("gcrm_account", "dsid"),
     ],
+    default_value=_default if _default else None,
 )
 if not dsid or not dsid.strip():
     st.caption("Informe um DSID.")

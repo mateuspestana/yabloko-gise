@@ -11,6 +11,7 @@ st.title("Timeline")
 st.write("Linha do tempo de eventos por DSID (logins, compras, downloads, atividades).")
 render_glossary(["DSID", "AMS Transactions", "AMS Updates", "iDMS", "My AppleID / iForgot", "Game Center"])
 
+_default = st.session_state.get("global_search_term") or ""
 dsid = autocomplete_input(
     "DSID (person_id)",
     placeholder="Ex.: 123456789",
@@ -23,6 +24,7 @@ dsid = autocomplete_input(
         ("game_center_account", "person_id"),
         ("registrations_account", "ds_id"),
     ],
+    default_value=_default if _default else None,
 )
 if not dsid or not dsid.strip():
     st.caption("Informe um DSID.")
