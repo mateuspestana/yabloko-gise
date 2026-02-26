@@ -12,6 +12,14 @@ try:
     conn = get_connection()
     cur = conn.cursor()
 
+    # Quantidade de arquivos processados (um arquivo pode ter várias contas/tabelas)
+    try:
+        cur.execute("SELECT COUNT(*) FROM ingestion_log")
+        n_arquivos = cur.fetchone()[0]
+    except Exception:
+        n_arquivos = 0
+    st.metric("Arquivos processados", n_arquivos)
+
     # Totais por tabela (apenas tabelas de dados, não ingestion_log)
     tables = [
         "gcrm_account", "registrations_account", "ams_subscriber_account",

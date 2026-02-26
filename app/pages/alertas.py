@@ -59,7 +59,9 @@ try:
     st.subheader("Múltiplos DSIDs no mesmo dispositivo (GUID)")
     cur.execute(
         """SELECT global_unique_id, COUNT(DISTINCT person_id) AS cnt, GROUP_CONCAT(DISTINCT person_id) AS dsids
-           FROM ams_transactions_account WHERE global_unique_id IS NOT NULL AND global_unique_id != ''
+           FROM ams_transactions_account
+           WHERE global_unique_id IS NOT NULL AND TRIM(COALESCE(global_unique_id, '')) != ''
+             AND person_id IS NOT NULL AND TRIM(COALESCE(person_id, '')) != ''
            GROUP BY global_unique_id HAVING COUNT(DISTINCT person_id) > 1 LIMIT 50"""
     )
     rows = cur.fetchall()

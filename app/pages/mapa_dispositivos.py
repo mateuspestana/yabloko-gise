@@ -90,19 +90,19 @@ try:
 
     st.subheader("GUIDs em transações (AMS)")
     cur.execute(
-        "SELECT DISTINCT global_unique_id, create_ts, content_name FROM ams_transactions_account WHERE person_id = ? AND global_unique_id IS NOT NULL LIMIT 100",
+        """SELECT DISTINCT global_unique_id, create_ts, content_name
+           FROM ams_transactions_account
+           WHERE person_id = ? AND global_unique_id IS NOT NULL AND TRIM(COALESCE(global_unique_id, '')) != ''
+           LIMIT 100""",
         (pid,),
     )
     rows = cur.fetchall()
-    if rows:
-        guid_rows = [
-            {
-                "GUID": r[0],
-                "Última transação": r[1],
-                "Conteúdo": r[2],
-            }
-            for r in rows
-        ]
+    guid_rows = [
+        {"GUID": r[0], "Última transação": r[1], "Conteúdo": r[2]}
+        for r in (rows or [])
+        if r[0] is not None and str(r[0]).strip()
+    ]
+    if guid_rows:
         render_cards(
             guid_rows,
             cols=4,
@@ -112,22 +112,24 @@ try:
         )
         with st.expander("Ver tabela completa (GUIDs em transações)"):
             st.dataframe(guid_rows, width="stretch", hide_index=True)
+    elif rows:
+        st.caption("Nenhum GUID válido em transações para este DSID (valores em branco ignorados).")
 
     st.subheader("GUIDs em logins (iDMS)")
     cur.execute(
-        "SELECT DISTINCT login_machine_guid_nr, signon_ts, app_name FROM idms_signons_account WHERE person_id = ? AND login_machine_guid_nr IS NOT NULL LIMIT 100",
+        """SELECT DISTINCT login_machine_guid_nr, signon_ts, app_name
+           FROM idms_signons_account
+           WHERE person_id = ? AND login_machine_guid_nr IS NOT NULL AND TRIM(COALESCE(login_machine_guid_nr, '')) != ''
+           LIMIT 100""",
         (pid,),
     )
     rows = cur.fetchall()
-    if rows:
-        login_rows = [
-            {
-                "GUID login": r[0],
-                "Data": r[1],
-                "App": r[2],
-            }
-            for r in rows
-        ]
+    login_rows = [
+        {"GUID login": r[0], "Data": r[1], "App": r[2]}
+        for r in (rows or [])
+        if r[0] is not None and str(r[0]).strip()
+    ]
+    if login_rows:
         render_cards(
             login_rows,
             cols=4,
@@ -137,6 +139,8 @@ try:
         )
         with st.expander("Ver tabela completa (GUIDs em logins)"):
             st.dataframe(login_rows, width="stretch", hide_index=True)
+    elif rows:
+        st.caption("Nenhum GUID de login válido para este DSID (valores em branco ignorados).")
 
     conn.close()
 except Exception as e:

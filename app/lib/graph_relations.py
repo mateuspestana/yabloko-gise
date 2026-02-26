@@ -41,15 +41,19 @@ def build_guid_graph(conn: sqlite3.Connection | None = None) -> nx.Graph:
             SELECT global_unique_id, person_id
             FROM ams_transactions_account
             WHERE global_unique_id IS NOT NULL
-              AND global_unique_id != ''
+              AND TRIM(COALESCE(global_unique_id, '')) != ''
               AND person_id IS NOT NULL
-              AND person_id != ''
+              AND TRIM(COALESCE(person_id, '')) != ''
             """
         )
 
         guid_to_dsids: dict[str, set[str]] = defaultdict(set)
         for guid, person_id in cur.fetchall():
-            guid_to_dsids[str(guid)].add(str(person_id))
+            g = str(guid).strip() if guid is not None else ""
+            p = str(person_id).strip() if person_id is not None else ""
+            if not g or not p:
+                continue
+            guid_to_dsids[g].add(p)
 
         G = nx.Graph()
 
@@ -115,23 +119,21 @@ def build_ip_graph(conn: sqlite3.Connection | None = None) -> nx.Graph:
         def collect(query: str) -> None:
             cur.execute(query)
             for ip, person_id, ts in cur.fetchall():
-                if not ip or not person_id:
+                ip_str = (str(ip).strip() if ip is not None else "") or ""
+                dsid_str = (str(person_id).strip() if person_id is not None else "") or ""
+                if not ip_str or not dsid_str:
                     continue
-                ip_str = str(ip)
-                dsid_str = str(person_id)
                 ip_to_dsids[ip_str].add(dsid_str)
-                if ts:
-                    ip_dsid_times[(ip_str, dsid_str)].append(str(ts))
+                if ts and str(ts).strip():
+                    ip_dsid_times[(ip_str, dsid_str)].append(str(ts).strip())
 
-        # AMS Transactions - ip_addr_txt, create_ts
+        # AMS Transactions - ip_addr_txt, create_ts (só cruza com IP/DSID não vazios)
         collect(
             """
             SELECT ip_addr_txt, person_id, create_ts
             FROM ams_transactions_account
-            WHERE ip_addr_txt IS NOT NULL
-              AND ip_addr_txt != ''
-              AND person_id IS NOT NULL
-              AND person_id != ''
+            WHERE ip_addr_txt IS NOT NULL AND TRIM(COALESCE(ip_addr_txt, '')) != ''
+              AND person_id IS NOT NULL AND TRIM(COALESCE(person_id, '')) != ''
             """
         )
 
@@ -140,10 +142,8 @@ def build_ip_graph(conn: sqlite3.Connection | None = None) -> nx.Graph:
             """
             SELECT ip_addr_txt, person_id, create_ts
             FROM ams_updates_account
-            WHERE ip_addr_txt IS NOT NULL
-              AND ip_addr_txt != ''
-              AND person_id IS NOT NULL
-              AND person_id != ''
+            WHERE ip_addr_txt IS NOT NULL AND TRIM(COALESCE(ip_addr_txt, '')) != ''
+              AND person_id IS NOT NULL AND TRIM(COALESCE(person_id, '')) != ''
             """
         )
 
@@ -152,10 +152,8 @@ def build_ip_graph(conn: sqlite3.Connection | None = None) -> nx.Graph:
             """
             SELECT login_machine_ip_addr_txt, person_id, signon_ts
             FROM idms_signons_account
-            WHERE login_machine_ip_addr_txt IS NOT NULL
-              AND login_machine_ip_addr_txt != ''
-              AND person_id IS NOT NULL
-              AND person_id != ''
+            WHERE login_machine_ip_addr_txt IS NOT NULL AND TRIM(COALESCE(login_machine_ip_addr_txt, '')) != ''
+              AND person_id IS NOT NULL AND TRIM(COALESCE(person_id, '')) != ''
             """
         )
 
@@ -164,10 +162,8 @@ def build_ip_graph(conn: sqlite3.Connection | None = None) -> nx.Graph:
             """
             SELECT client_ip_nr, person_id, activity_ts
             FROM my_appleid_account
-            WHERE client_ip_nr IS NOT NULL
-              AND client_ip_nr != ''
-              AND person_id IS NOT NULL
-              AND person_id != ''
+            WHERE client_ip_nr IS NOT NULL AND TRIM(COALESCE(client_ip_nr, '')) != ''
+              AND person_id IS NOT NULL AND TRIM(COALESCE(person_id, '')) != ''
             """
         )
 
@@ -176,10 +172,8 @@ def build_ip_graph(conn: sqlite3.Connection | None = None) -> nx.Graph:
             """
             SELECT ip_address_txt, person_id, create_ts
             FROM game_center_account
-            WHERE ip_address_txt IS NOT NULL
-              AND ip_address_txt != ''
-              AND person_id IS NOT NULL
-              AND person_id != ''
+            WHERE ip_address_txt IS NOT NULL AND TRIM(COALESCE(ip_address_txt, '')) != ''
+              AND person_id IS NOT NULL AND TRIM(COALESCE(person_id, '')) != ''
             """
         )
 
@@ -188,10 +182,8 @@ def build_ip_graph(conn: sqlite3.Connection | None = None) -> nx.Graph:
             """
             SELECT billing_profile_create_ip, person_id, billing_profile_create_ts
             FROM ams_subscriber_account
-            WHERE billing_profile_create_ip IS NOT NULL
-              AND billing_profile_create_ip != ''
-              AND person_id IS NOT NULL
-              AND person_id != ''
+            WHERE billing_profile_create_ip IS NOT NULL AND TRIM(COALESCE(billing_profile_create_ip, '')) != ''
+              AND person_id IS NOT NULL AND TRIM(COALESCE(person_id, '')) != ''
             """
         )
 

@@ -49,53 +49,58 @@ try:
     cur = conn.cursor()
     rows_out = []
 
-    # AMS Transactions - ip_addr_txt
+    def _add_ip_row(ip_val, ts, atividade, dsid_val):
+        if ip_val is None or not str(ip_val).strip():
+            return
+        rows_out.append({"IP": ip_val, "Data/Hora": ts, "Atividade": atividade, "DSID": dsid_val})
+
+    # AMS Transactions - ip_addr_txt (ignora IP em branco)
     cur.execute(
-        "SELECT ip_addr_txt AS ip, create_ts AS ts, 'Compra' AS atividade, person_id FROM ams_transactions_account WHERE person_id = ? AND ip_addr_txt IS NOT NULL AND ip_addr_txt != ''",
+        "SELECT ip_addr_txt AS ip, create_ts AS ts, 'Compra' AS atividade, person_id FROM ams_transactions_account WHERE person_id = ? AND ip_addr_txt IS NOT NULL AND TRIM(COALESCE(ip_addr_txt, '')) != ''",
         (term,),
     )
     for r in cur.fetchall():
-        rows_out.append({"IP": r[0], "Data/Hora": r[1], "Atividade": r[2], "DSID": r[3]})
+        _add_ip_row(r[0], r[1], r[2], r[3])
 
     # AMS Updates
     cur.execute(
-        "SELECT ip_addr_txt, create_ts, 'Download/Atualização', person_id FROM ams_updates_account WHERE person_id = ? AND ip_addr_txt IS NOT NULL AND ip_addr_txt != ''",
+        "SELECT ip_addr_txt, create_ts, 'Download/Atualização', person_id FROM ams_updates_account WHERE person_id = ? AND ip_addr_txt IS NOT NULL AND TRIM(COALESCE(ip_addr_txt, '')) != ''",
         (term,),
     )
     for r in cur.fetchall():
-        rows_out.append({"IP": r[0], "Data/Hora": r[1], "Atividade": r[2], "DSID": r[3]})
+        _add_ip_row(r[0], r[1], r[2], r[3])
 
     # iDMS Signons
     cur.execute(
-        "SELECT login_machine_ip_addr_txt, signon_ts, 'Login ' || COALESCE(app_name,'') AS ativ, person_id FROM idms_signons_account WHERE person_id = ? AND login_machine_ip_addr_txt IS NOT NULL AND login_machine_ip_addr_txt != ''",
+        "SELECT login_machine_ip_addr_txt, signon_ts, 'Login ' || COALESCE(app_name,'') AS ativ, person_id FROM idms_signons_account WHERE person_id = ? AND login_machine_ip_addr_txt IS NOT NULL AND TRIM(COALESCE(login_machine_ip_addr_txt, '')) != ''",
         (term,),
     )
     for r in cur.fetchall():
-        rows_out.append({"IP": r[0], "Data/Hora": r[1], "Atividade": r[2], "DSID": r[3]})
+        _add_ip_row(r[0], r[1], r[2], r[3])
 
     # My AppleID - client_ip_nr
     cur.execute(
-        "SELECT client_ip_nr, activity_ts, 'Atividade Apple ID', person_id FROM my_appleid_account WHERE person_id = ? AND client_ip_nr IS NOT NULL AND client_ip_nr != ''",
+        "SELECT client_ip_nr, activity_ts, 'Atividade Apple ID', person_id FROM my_appleid_account WHERE person_id = ? AND client_ip_nr IS NOT NULL AND TRIM(COALESCE(client_ip_nr, '')) != ''",
         (term,),
     )
     for r in cur.fetchall():
-        rows_out.append({"IP": r[0], "Data/Hora": r[1], "Atividade": r[2], "DSID": r[3]})
+        _add_ip_row(r[0], r[1], r[2], r[3])
 
     # Game Center - ip_address_txt
     cur.execute(
-        "SELECT ip_address_txt, create_ts, 'Game Center', person_id FROM game_center_account WHERE person_id = ? AND ip_address_txt IS NOT NULL AND ip_address_txt != ''",
+        "SELECT ip_address_txt, create_ts, 'Game Center', person_id FROM game_center_account WHERE person_id = ? AND ip_address_txt IS NOT NULL AND TRIM(COALESCE(ip_address_txt, '')) != ''",
         (term,),
     )
     for r in cur.fetchall():
-        rows_out.append({"IP": r[0], "Data/Hora": r[1], "Atividade": r[2], "DSID": r[3]})
+        _add_ip_row(r[0], r[1], r[2], r[3])
 
     # AMS Subscriber - billing_profile_create_ip
     cur.execute(
-        "SELECT billing_profile_create_ip, billing_profile_create_ts, 'Cadastro cobrança', person_id FROM ams_subscriber_account WHERE person_id = ? AND billing_profile_create_ip IS NOT NULL AND billing_profile_create_ip != ''",
+        "SELECT billing_profile_create_ip, billing_profile_create_ts, 'Cadastro cobrança', person_id FROM ams_subscriber_account WHERE person_id = ? AND billing_profile_create_ip IS NOT NULL AND TRIM(COALESCE(billing_profile_create_ip, '')) != ''",
         (term,),
     )
     for r in cur.fetchall():
-        rows_out.append({"IP": r[0], "Data/Hora": r[1], "Atividade": r[2], "DSID": r[3]})
+        _add_ip_row(r[0], r[1], r[2], r[3])
 
     if not rows_out:
         st.info("Nenhum IP encontrado para este identificador.")
